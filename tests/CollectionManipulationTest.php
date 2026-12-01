@@ -14,6 +14,7 @@ use Ramsey\Collection\Test\Mock\Bar;
 use Ramsey\Collection\Test\Mock\BarCollection;
 use Ramsey\Collection\Test\Mock\FooCollection;
 
+use function array_values;
 use function trim;
 
 /**
@@ -515,6 +516,22 @@ class CollectionManipulationTest extends TestCase
         $this->assertSame([$bar2], $diffCollection->toArray());
     }
 
+    public function testDiffWithLooselyEqualStrings(): void
+    {
+        $collection1 = new Collection('string', ['007', '7']);
+        $collection2 = new Collection('string', ['7']);
+
+        $this->assertSame(['007'], $collection1->diff($collection2)->toArray());
+    }
+
+    public function testDiffWithLooselyEqualValuesOfDifferentTypes(): void
+    {
+        $collection1 = new Collection('mixed', [1, '1', true]);
+        $collection2 = new Collection('mixed', ['1', 2, false]);
+
+        $this->assertSame([1, true, 2, false], array_values($collection1->diff($collection2)->toArray()));
+    }
+
     public function testIntersectShouldRaiseExceptionOnDiverseCollections(): void
     {
         $barCollection = new BarCollection();
@@ -587,6 +604,14 @@ class CollectionManipulationTest extends TestCase
         $diffCollection = $barCollection1->intersect($barCollection2);
 
         $this->assertSame([$bar1], $diffCollection->toArray());
+    }
+
+    public function testIntersectWithLooselyEqualStrings(): void
+    {
+        $collection1 = new Collection('string', ['1', '2']);
+        $collection2 = new Collection('string', ['1.0', '1']);
+
+        $this->assertSame(['1'], $collection1->intersect($collection2)->toArray());
     }
 
     public function testMergeShouldRaiseExceptionOnDiverseCollection(): void
