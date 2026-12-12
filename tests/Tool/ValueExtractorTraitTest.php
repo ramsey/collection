@@ -141,6 +141,32 @@ class ValueExtractorTraitTest extends TestCase
         $this->assertSame('works!', $test($element, 'testProperty'), 'Could not extract value by method');
     }
 
+    public function testShouldRaiseCollectionExceptionWhenPropertyIsNotPublicAndHasNoAccessor(): void
+    {
+        $test = new class {
+            use ValueExtractorTrait;
+
+            public function __invoke(mixed $element, string $propertyOrMethod): mixed
+            {
+                return $this->extractValue($element, $propertyOrMethod);
+            }
+
+            public function getType(): string
+            {
+                return 'fudge';
+            }
+        };
+
+        $element = new class {
+            protected string $testProperty = 'works!';
+        };
+
+        $this->expectException(InvalidPropertyOrMethod::class);
+        $this->expectExceptionMessage('Method or property "testProperty" not defined in');
+
+        $test($element, 'testProperty');
+    }
+
     public function testShouldExtractValueByPropertyWhenPrivateMethodExistsWithSameName(): void
     {
         $test = new class {
