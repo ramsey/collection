@@ -158,6 +158,23 @@ class CollectionTest extends TestCase
         $this->assertFalse($collection->remove($obj1));
     }
 
+    public function testRemoveReindexesNumericKeys(): void
+    {
+        $collection = new Collection('int', [1, 2, 3]);
+
+        $this->assertTrue($collection->remove(2));
+        $this->assertSame([1, 3], $collection->toArray());
+        $this->assertSame('[1,3]', json_encode($collection->toArray()));
+    }
+
+    public function testRemovePreservesStringKeys(): void
+    {
+        $collection = new Collection('int', ['a' => 1, 'b' => 2, 'c' => 3]);
+
+        $this->assertTrue($collection->remove(2));
+        $this->assertSame(['a' => 1, 'c' => 3], $collection->toArray());
+    }
+
     public function testSubclassBehavior(): void
     {
         $fooCollection = new FooCollection();
