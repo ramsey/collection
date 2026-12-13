@@ -64,7 +64,7 @@ class NamedParameterMap extends AbstractMap
 
     public function offsetSet(mixed $offset, mixed $value): void
     {
-        if (!array_key_exists($offset, $this->namedParameters)) {
+        if ($offset === null || !array_key_exists($offset, $this->namedParameters)) {
             throw new InvalidArgumentException(
                 'Attempting to set value for unconfigured parameter \''
                 . $this->toolValueToString($offset) . '\'',
