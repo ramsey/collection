@@ -140,4 +140,17 @@ class NamedParameterMapTest extends TestCase
          */
         $namedParameterMap[] = 123;
     }
+
+    public function testNullKeyIsNotTreatedAsParameterNamedWithEmptyString(): void
+    {
+        $namedParameterMap = new NamedParameterMap(['']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Attempting to set value for unconfigured parameter 'NULL'");
+
+        /**
+         * @phpstan-ignore offsetAssign.dimType (The test passes a null key to prove the map refuses it.)
+         */
+        $namedParameterMap[] = 123;
+    }
 }

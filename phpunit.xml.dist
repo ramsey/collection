@@ -5,6 +5,10 @@
          colors="true"
          cacheDirectory="./build/cache/phpunit">
 
+    <php>
+        <ini name="memory_limit" value="1G"/>
+    </php>
+
     <testsuites>
         <testsuite name="Unit Tests">
             <directory>./tests</directory>
