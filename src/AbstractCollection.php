@@ -33,11 +33,14 @@ use function array_reduce;
 use function array_search;
 use function array_udiff;
 use function array_uintersect;
+use function gettype;
 use function in_array;
 use function is_int;
 use function is_object;
+use function is_string;
 use function spl_object_id;
 use function sprintf;
+use function strcmp;
 use function usort;
 
 /**
@@ -344,6 +347,19 @@ abstract class AbstractCollection extends AbstractArray implements CollectionInt
             if (is_object($a) && is_object($b)) {
                 $a = spl_object_id($a);
                 $b = spl_object_id($b);
+            }
+
+            // Values that are loosely equal but not identical (e.g., "1" and
+            // "1.0", or 1 and "1") have no order under the < operator, so
+            // sort them by their bytes or by their type instead. Without a
+            // consistent order, array_udiff() and array_uintersect() miss
+            // identical values.
+            if (is_string($a) && is_string($b)) {
+                return strcmp($a, $b);
+            }
+
+            if (gettype($a) !== gettype($b)) {
+                return strcmp(gettype($a), gettype($b));
             }
 
             return $a === $b ? 0 : ($a < $b ? 1 : -1);
