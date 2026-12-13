@@ -161,6 +161,22 @@ class CollectionManipulationTest extends TestCase
         );
     }
 
+    public function testSortWithNullArrayValue(): void
+    {
+        /** @var Collection<array{id: int, deletedAt: string | null}> $collection */
+        $collection = new Collection('array', [
+            ['id' => 1, 'deletedAt' => '2026-11-02'],
+            ['id' => 2, 'deletedAt' => null],
+            ['id' => 3, 'deletedAt' => '2026-11-01'],
+        ]);
+
+        $sortedAsc = $collection->sort('deletedAt');
+        $sortedDesc = $collection->sort('deletedAt', Sort::Descending);
+
+        $this->assertSame([2, 3, 1], $sortedAsc->column('id'));
+        $this->assertSame([1, 3, 2], $sortedDesc->column('id'));
+    }
+
     public function testSortNameWithInvalidProperty(): void
     {
         $bar1 = new Bar(1, 'a');
