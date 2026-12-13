@@ -27,14 +27,17 @@ use Ramsey\Collection\Tool\ValueToStringTrait;
 use function array_filter;
 use function array_key_first;
 use function array_key_last;
+use function array_keys;
 use function array_map;
 use function array_merge;
 use function array_reduce;
 use function array_search;
 use function array_udiff;
 use function array_uintersect;
+use function count;
 use function gettype;
 use function in_array;
+use function is_array;
 use function is_int;
 use function is_object;
 use function is_string;
@@ -338,32 +341,70 @@ abstract class AbstractCollection extends AbstractArray implements CollectionInt
 
     private function getComparator(): Closure
     {
-        return function (mixed $a, mixed $b): int {
-            // If the two values are object, we convert them to unique scalars.
-            // If the collection contains mixed values (unlikely) where some are objects
-            // and some are not, we leave them as they are.
-            // The comparator should still work and the result of $a < $b should
-            // be consistent but unpredictable since not documented.
-            if (is_object($a) && is_object($b)) {
-                $a = spl_object_id($a);
-                $b = spl_object_id($b);
+        return $this->compareValues(...);
+    }
+
+    /**
+     * Compares two values for sorting, returning zero only if they are identical
+     *
+     * `array_udiff()` and `array_uintersect()` sort with this comparison, and
+     * they miss identical values if the order is not consistent. The `<`
+     * operator gives no consistent order to values that are loosely equal but
+     * not identical (e.g., "1" and "1.0", or 1 and "1"), so this compares
+     * objects by their IDs, strings by their bytes, values of different types by
+     * the names of their types, and arrays by their keys and values.
+     */
+    private function compareValues(mixed $a, mixed $b): int
+    {
+        if (is_object($a) && is_object($b)) {
+            return spl_object_id($a) <=> spl_object_id($b);
+        }
+
+        if (is_string($a) && is_string($b)) {
+            return strcmp($a, $b);
+        }
+
+        if (is_array($a) && is_array($b)) {
+            return $this->compareArrays($a, $b);
+        }
+
+        if (gettype($a) !== gettype($b)) {
+            return strcmp(gettype($a), gettype($b));
+        }
+
+        return $a === $b ? 0 : ($a < $b ? 1 : -1);
+    }
+
+    /**
+     * Compares two arrays for sorting, returning zero only if they have
+     * identical keys and values in the same order
+     *
+     * @param mixed[] $a
+     * @param mixed[] $b
+     */
+    private function compareArrays(array $a, array $b): int
+    {
+        if (count($a) !== count($b)) {
+            return count($a) <=> count($b);
+        }
+
+        $keysOfB = array_keys($b);
+
+        foreach (array_keys($a) as $position => $keyOfA) {
+            $keyOfB = $keysOfB[$position];
+
+            $result = $this->compareValues($keyOfA, $keyOfB);
+
+            if ($result === 0) {
+                $result = $this->compareValues($a[$keyOfA], $b[$keyOfB]);
             }
 
-            // Values that are loosely equal but not identical (e.g., "1" and
-            // "1.0", or 1 and "1") have no order under the < operator, so
-            // sort them by their bytes or by their type instead. Without a
-            // consistent order, array_udiff() and array_uintersect() miss
-            // identical values.
-            if (is_string($a) && is_string($b)) {
-                return strcmp($a, $b);
+            if ($result !== 0) {
+                return $result;
             }
+        }
 
-            if (gettype($a) !== gettype($b)) {
-                return strcmp(gettype($a), gettype($b));
-            }
-
-            return $a === $b ? 0 : ($a < $b ? 1 : -1);
-        };
+        return 0;
     }
 
     /**

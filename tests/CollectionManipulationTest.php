@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ramsey\Collection\Test;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Ramsey\Collection\Collection;
 use Ramsey\Collection\Exception\CollectionMismatchException;
@@ -576,6 +577,20 @@ class CollectionManipulationTest extends TestCase
         $this->assertSame([$bar1, 'a', null], $collection1->diff($collection2)->toArray());
     }
 
+    /**
+     * @param mixed[] $array
+     * @param mixed[] $similarArray
+     */
+    #[DataProvider('similarArraysProvider')]
+    public function testDiffWithSimilarArrays(array $array, array $similarArray): void
+    {
+        $collection1 = new Collection('array', [$array]);
+        $collection2 = new Collection('array', [$similarArray, $array]);
+
+        $this->assertSame([$similarArray], $collection1->diff($collection2)->toArray());
+        $this->assertSame([$similarArray], $collection2->diff($collection1)->toArray());
+    }
+
     public function testIntersectShouldRaiseExceptionOnDiverseCollections(): void
     {
         $barCollection = new BarCollection();
@@ -678,6 +693,57 @@ class CollectionManipulationTest extends TestCase
         $collection2 = new Collection('mixed', [$bar2, null, 1]);
 
         $this->assertSame([1, $bar2], array_values($collection1->intersect($collection2)->toArray()));
+    }
+
+    /**
+     * @param mixed[] $array
+     * @param mixed[] $similarArray
+     */
+    #[DataProvider('similarArraysProvider')]
+    public function testIntersectWithSimilarArrays(array $array, array $similarArray): void
+    {
+        $collection1 = new Collection('array', [$array]);
+        $collection2 = new Collection('array', [$similarArray, $array]);
+
+        $this->assertSame([$array], $collection1->intersect($collection2)->toArray());
+        $this->assertSame([$array], array_values($collection2->intersect($collection1)->toArray()));
+    }
+
+    /**
+     * @return array<string, array{array: mixed[], similarArray: mixed[]}>
+     */
+    public static function similarArraysProvider(): array
+    {
+        return [
+            'null and an empty string' => [
+                'array' => ['id' => 1, 'deletedAt' => null],
+                'similarArray' => ['id' => 1, 'deletedAt' => ''],
+            ],
+            'loosely equal strings' => [
+                'array' => ['id' => '1'],
+                'similarArray' => ['id' => '1.0'],
+            ],
+            'different keys' => [
+                'array' => ['a' => 1],
+                'similarArray' => ['b' => 1],
+            ],
+            'the same keys in a different order' => [
+                'array' => ['a' => 1, 'b' => 2],
+                'similarArray' => ['b' => 2, 'a' => 1],
+            ],
+            'nested arrays' => [
+                'array' => ['a' => ['b' => [1]]],
+                'similarArray' => ['a' => ['b' => ['1']]],
+            ],
+            'equal objects that are not the same object' => [
+                'array' => ['bar' => new Bar(1, 'a')],
+                'similarArray' => ['bar' => new Bar(1, 'a')],
+            ],
+            'different lengths' => [
+                'array' => ['a' => 1],
+                'similarArray' => ['a' => 1, 'b' => 2],
+            ],
+        ];
     }
 
     public function testMergeShouldRaiseExceptionOnDiverseCollection(): void
