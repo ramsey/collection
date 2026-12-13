@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Fixed
 
 - `NamedParameterMap::offsetSet()` throws an `InvalidArgumentException` for a `null` key, even when the map has a parameter named with an empty string, and no longer triggers a deprecation notice on PHP 8.5 and later.
+- `column()`, `sort()`, and `where()` accept array elements in which the requested key has a `null` value, and no longer throw an `InvalidPropertyOrMethod` exception for them ([#142](https://github.com/ramsey/collection/issues/142), [#143](https://github.com/ramsey/collection/pull/143)).
 
 ## [2.1.1] - 2025-03-23
 
