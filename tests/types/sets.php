@@ -56,17 +56,17 @@ assertType(
 
 assertType(
     'Ramsey\Collection\CollectionInterface<bool>',
-    $persons->map(fn (Person $person): bool => isset($person->name)),
+    $persons->map(fn (Person $person): bool => $person->name !== ''),
 );
 
 assertType(
     'string',
-    $persons->reduce(fn (string $name, Person $person): string => "$name, $person->name", ''),
+    $persons->reduce(fn (string $name, Person $person): string => $name . $person->name, ''),
 );
 
 assertType(
     'bool',
-    $persons->reduce(fn (bool $carry, Person $person): bool => $carry && isset($person->name), true),
+    $persons->reduce(fn (bool $carry, Person $person): bool => $carry && $person->name !== '', true),
 );
 
 assertType(
