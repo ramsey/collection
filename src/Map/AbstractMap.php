@@ -147,7 +147,7 @@ abstract class AbstractMap extends AbstractArray implements MapInterface
 
     public function removeIf(int | string $key, mixed $value): bool
     {
-        if ($this->get($key) === $value) {
+        if ($this->containsKey($key) && $this->get($key) === $value) {
             unset($this[$key]);
 
             return true;
@@ -176,7 +176,7 @@ abstract class AbstractMap extends AbstractArray implements MapInterface
 
     public function replaceIf(int | string $key, mixed $oldValue, mixed $newValue): bool
     {
-        if ($this->get($key) === $oldValue) {
+        if ($this->containsKey($key) && $this->get($key) === $oldValue) {
             $this[$key] = $newValue;
 
             return true;
