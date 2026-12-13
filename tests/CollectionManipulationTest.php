@@ -562,6 +562,20 @@ class CollectionManipulationTest extends TestCase
         $this->assertSame([1, true, 2, false], array_values($collection1->diff($collection2)->toArray()));
     }
 
+    public function testDiffWithObjectsAndOtherValues(): void
+    {
+        $bar1 = new Bar(1, 'a');
+        $bar2 = new Bar(2, 'b');
+
+        /** @var Collection<mixed> $collection1 */
+        $collection1 = new Collection('mixed', [1, $bar1, 'a', $bar2]);
+
+        /** @var Collection<mixed> $collection2 */
+        $collection2 = new Collection('mixed', [$bar2, null, 1]);
+
+        $this->assertSame([$bar1, 'a', null], $collection1->diff($collection2)->toArray());
+    }
+
     public function testIntersectShouldRaiseExceptionOnDiverseCollections(): void
     {
         $barCollection = new BarCollection();
@@ -642,6 +656,28 @@ class CollectionManipulationTest extends TestCase
         $collection2 = new Collection('string', ['1.0', '1']);
 
         $this->assertSame(['1'], $collection1->intersect($collection2)->toArray());
+    }
+
+    public function testIntersectWithLooselyEqualValuesOfDifferentTypes(): void
+    {
+        $collection1 = new Collection('mixed', ['1', 2, false]);
+        $collection2 = new Collection('mixed', [1, '1', true]);
+
+        $this->assertSame(['1'], $collection1->intersect($collection2)->toArray());
+    }
+
+    public function testIntersectWithObjectsAndOtherValues(): void
+    {
+        $bar1 = new Bar(1, 'a');
+        $bar2 = new Bar(2, 'b');
+
+        /** @var Collection<mixed> $collection1 */
+        $collection1 = new Collection('mixed', [1, $bar1, 'a', $bar2]);
+
+        /** @var Collection<mixed> $collection2 */
+        $collection2 = new Collection('mixed', [$bar2, null, 1]);
+
+        $this->assertSame([1, $bar2], array_values($collection1->intersect($collection2)->toArray()));
     }
 
     public function testMergeShouldRaiseExceptionOnDiverseCollection(): void
