@@ -26,8 +26,8 @@ use Ramsey\Collection\Tool\ValueToStringTrait;
 
 use function array_filter;
 use function array_key_first;
-use function array_keys;
 use function array_key_last;
+use function array_keys;
 use function array_map;
 use function array_merge;
 use function array_reduce;

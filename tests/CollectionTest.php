@@ -15,6 +15,7 @@ use Ramsey\Collection\Test\Mock\Foo;
 use Ramsey\Collection\Test\Mock\FooCollection;
 use stdClass;
 
+use function json_encode;
 use function serialize;
 use function unserialize;
 
