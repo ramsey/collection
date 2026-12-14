@@ -99,9 +99,11 @@ class DoubleEndedQueue extends Queue implements DoubleEndedQueueInterface
      */
     public function removeLast(): mixed
     {
-        return $this->pollLast() ?? throw new NoSuchElementException(
-            'Can\'t return element from Queue. Queue is empty.',
-        );
+        if (array_key_last($this->data) === null) {
+            throw new NoSuchElementException('Can\'t return element from Queue. Queue is empty.');
+        }
+
+        return array_pop($this->data);
     }
 
     /**
@@ -137,9 +139,13 @@ class DoubleEndedQueue extends Queue implements DoubleEndedQueueInterface
      */
     public function lastElement(): mixed
     {
-        return $this->peekLast() ?? throw new NoSuchElementException(
-            'Can\'t return element from Queue. Queue is empty.',
-        );
+        $lastIndex = array_key_last($this->data);
+
+        if ($lastIndex === null) {
+            throw new NoSuchElementException('Can\'t return element from Queue. Queue is empty.');
+        }
+
+        return $this->data[$lastIndex];
     }
 
     /**
