@@ -152,6 +152,20 @@ class QueueTest extends TestCase
         $queue->element();
     }
 
+    public function testElementAndRemoveReturnNullHead(): void
+    {
+        /** @var Queue<mixed> $queue */
+        $queue = new Queue('mixed', [null, 'foo']);
+
+        $this->assertNull($queue->element());
+        $this->assertCount(2, $queue);
+
+        $this->assertNull($queue->remove());
+        $this->assertCount(1, $queue);
+        $this->assertSame('foo', $queue->remove());
+        $this->assertCount(0, $queue);
+    }
+
     public function testPeekReturnsObjects(): void
     {
         $object1 = new stdClass();
