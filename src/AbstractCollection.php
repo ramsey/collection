@@ -32,6 +32,7 @@ use function array_map;
 use function array_merge;
 use function array_reduce;
 use function array_search;
+use function array_splice;
 use function array_udiff;
 use function array_uintersect;
 use function count;
@@ -97,7 +98,16 @@ abstract class AbstractCollection extends AbstractArray implements CollectionInt
     public function remove(mixed $element): bool
     {
         if (($position = array_search($element, $this->data, true)) !== false) {
-            unset($this[$position]);
+            if (is_int($position)) {
+                // Splice by ordinal offset so numeric keys are reindexed
+                // and do not leave gaps (which would make json_encode()
+                // produce an object instead of a list). String keys are
+                // preserved by array_splice().
+                $offset = array_search($position, array_keys($this->data), true);
+                array_splice($this->data, (int) $offset, 1);
+            } else {
+                unset($this[$position]);
+            }
 
             return true;
         }
