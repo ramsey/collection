@@ -89,6 +89,14 @@ class AssociativeArrayMapTest extends TestCase
         $this->assertNull($associativeArrayMapObject->get('bar', null));
     }
 
+    public function testGetUsesDefaultOnlyForMissingKeys(): void
+    {
+        $map = new AssociativeArrayMap(['present' => null]);
+
+        $this->assertNull($map->get('present', 'fallback'));
+        $this->assertSame('fallback', $map->get('missing', 'fallback'));
+    }
+
     public function testPut(): void
     {
         $associativeArrayMapObject = new AssociativeArrayMap();
