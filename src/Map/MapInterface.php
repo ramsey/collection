@@ -132,7 +132,7 @@ interface MapInterface extends ArrayInterface
      *
      * This performs a strict type check on the value.
      *
-          * @param K $key The key whose value should be replaced.
+     * @param K $key The key whose value should be replaced.
      * @param T $oldValue The value to match.
      * @param T $newValue The value to use as a replacement.
      *
