@@ -16,7 +16,6 @@ namespace Ramsey\Collection\Tool;
 
 use Ramsey\Collection\Exception\InvalidPropertyOrMethod;
 use Ramsey\Collection\Exception\UnsupportedOperationException;
-use ReflectionClass;
 use ReflectionProperty;
 
 use function is_array;
@@ -80,20 +79,20 @@ trait ValueExtractorTrait
             return $element->{$propertyOrMethod}();
         }
 
-        if (property_exists($element, $propertyOrMethod)) {
-            // Only read the property directly when it is publicly accessible.
-            // Reading a declared non-public property here would raise an
-            // \Error, so we fall through to the method, magic getter, and
-            // exception handling below. Dynamic properties are not declared
-            // on the class and therefore remain directly accessible.
-            $reflectionClass = new ReflectionClass($element);
-
-            if (
-                !$reflectionClass->hasProperty($propertyOrMethod)
-                || $reflectionClass->getProperty($propertyOrMethod)->isPublic()
-            ) {
-                return $element->$propertyOrMethod;
-            }
+        // Read the property directly when it is publicly accessible, or when
+        // the element has a magic `__get()` that can serve a non-public
+        // property. Without `__get()`, reading a declared non-public property
+        // here would raise an \Error, so we fall through and report it below.
+        // Dynamic properties are not declared on the class, so reflection
+        // reports them as public and they remain directly accessible.
+        if (
+            property_exists($element, $propertyOrMethod)
+            && (
+                (new ReflectionProperty($element, $propertyOrMethod))->isPublic()
+                || method_exists($element, '__get')
+            )
+        ) {
+            return $element->$propertyOrMethod;
         }
 
         if (method_exists($element, $propertyOrMethod)) {
