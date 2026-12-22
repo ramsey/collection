@@ -343,6 +343,29 @@ class DoubleEndedQueueTest extends TestCase
         $queue->lastElement();
     }
 
+    public function testFirstAndLastElementReturnNull(): void
+    {
+        /** @var DoubleEndedQueue<mixed> $queue */
+        $queue = new DoubleEndedQueue('mixed', [null, 'foo', null]);
+
+        $this->assertNull($queue->firstElement());
+        $this->assertNull($queue->lastElement());
+        $this->assertCount(3, $queue);
+    }
+
+    public function testRemoveFirstAndRemoveLastReturnNull(): void
+    {
+        /** @var DoubleEndedQueue<mixed> $queue */
+        $queue = new DoubleEndedQueue('mixed', [null, 'foo', null]);
+
+        $this->assertNull($queue->removeFirst());
+        $this->assertCount(2, $queue);
+        $this->assertNull($queue->removeLast());
+        $this->assertCount(1, $queue);
+        $this->assertSame('foo', $queue->removeFirst());
+        $this->assertCount(0, $queue);
+    }
+
     public function testPeekFirstReturnsObjects(): void
     {
         /** @var DoubleEndedQueue<string> $queue */
