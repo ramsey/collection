@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace Ramsey\Collection\Map;
 
+use function is_array;
+use function is_string;
+
 /**
  * A `TypedMap` represents a map of elements where key and value are typed.
  *
@@ -84,6 +87,8 @@ namespace Ramsey\Collection\Map;
  */
 class TypedMap extends AbstractTypedMap
 {
+    private bool $legacy = false;
+
     /**
      * Constructs a map object of the specified key and value types,
      * optionally with the specified data.
@@ -108,5 +113,39 @@ class TypedMap extends AbstractTypedMap
     public function getValueType(): string
     {
         return $this->valueType;
+    }
+
+    /** @return array<array-key, T|string|array<K, T>> */
+    public function __serialize(): array
+    {
+        if ($this->legacy) {
+            return parent::__serialize();
+        }
+
+        return [
+            "\0keyType" => $this->keyType,
+            "\0valueType" => $this->valueType,
+            'data' => parent::__serialize(),
+        ];
+    }
+
+    /** @param array<array-key, mixed> $data */
+    public function __unserialize(array $data): void
+    {
+        if (
+            is_string($data["\0keyType"] ?? null)
+            && is_string($data["\0valueType"] ?? null)
+            && is_array($data['data'] ?? null)
+        ) {
+            $this->keyType = $data["\0keyType"];
+            $this->valueType = $data["\0valueType"];
+            $data = $data['data'];
+        } else {
+            $this->legacy = true;
+        }
+
+        /** @var array<K, T> $items */
+        $items = $data;
+        parent::__unserialize($items);
     }
 }
