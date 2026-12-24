@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Ramsey\Collection;
 
+use Ramsey\Collection\Tool\ElementTypeTrait;
+
 /**
  * A set is a collection that contains no duplicate elements.
  *
@@ -40,6 +42,9 @@ namespace Ramsey\Collection;
  */
 class Set extends AbstractSet
 {
+    /** @use ElementTypeTrait<T> */
+    use ElementTypeTrait;
+
     /**
      * Constructs a set object of the specified type, optionally with the
      * specified data.
@@ -47,13 +52,9 @@ class Set extends AbstractSet
      * @param string $setType The type or class name associated with this set.
      * @param array<array-key, T> $data The initial items to store in the set.
      */
-    public function __construct(private readonly string $setType, array $data = [])
+    public function __construct(string $setType, array $data = [])
     {
+        $this->elementType = $setType;
         parent::__construct($data);
-    }
-
-    public function getType(): string
-    {
-        return $this->setType;
     }
 }

@@ -27,7 +27,10 @@ assertType(Person::class, $persons->first());
 assertType(Person::class, $persons->last());
 assertType(Person::class, $persons->offsetGet(0));
 assertType('array<Ramsey\Collection\Test\Mock\Person>', $persons->toArray());
-assertType('array<Ramsey\Collection\Test\Mock\Person>', $persons->__serialize());
+assertType(
+    'array<array<Ramsey\Collection\Test\Mock\Person>|Ramsey\Collection\Test\Mock\Person|string>',
+    $persons->__serialize(),
+);
 assertType('Traversable<(int|string), Ramsey\Collection\Test\Mock\Person>', $persons->getIterator());
 
 foreach ($persons as $person) {

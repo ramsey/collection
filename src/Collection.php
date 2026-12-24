@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Ramsey\Collection;
 
+use Ramsey\Collection\Tool\ElementTypeTrait;
+
 /**
  * A collection represents a group of objects.
  *
@@ -75,6 +77,9 @@ namespace Ramsey\Collection;
  */
 class Collection extends AbstractCollection
 {
+    /** @use ElementTypeTrait<T> */
+    use ElementTypeTrait;
+
     /**
      * Constructs a collection object of the specified type, optionally with the
      * specified data.
@@ -83,13 +88,9 @@ class Collection extends AbstractCollection
      *     collection.
      * @param array<array-key, T> $data The initial items to store in the collection.
      */
-    public function __construct(private readonly string $collectionType, array $data = [])
+    public function __construct(string $collectionType, array $data = [])
     {
+        $this->elementType = $collectionType;
         parent::__construct($data);
-    }
-
-    public function getType(): string
-    {
-        return $this->collectionType;
     }
 }
