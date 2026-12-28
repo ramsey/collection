@@ -38,9 +38,9 @@ class DoubleEndedQueue extends Queue implements DoubleEndedQueueInterface
      * @param string $queueType The type or class name associated with this dequeue.
      * @param array<array-key, T> $data The initial items to store in the dequeue.
      */
-    public function __construct(private readonly string $queueType, array $data = [])
+    public function __construct(string $queueType, array $data = [])
     {
-        parent::__construct($this->queueType, $data);
+        parent::__construct($queueType, $data);
     }
 
     /**

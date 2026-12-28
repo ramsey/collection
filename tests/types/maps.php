@@ -88,7 +88,10 @@ assertType(Person::class, $typedMap[123]);
 assertType(Person::class, $typedMap[456]);
 assertType(Person::class, $typedMap->offsetGet(123));
 assertType('array<int, Ramsey\Collection\Test\Mock\Person>', $typedMap->toArray());
-assertType('array<int, Ramsey\Collection\Test\Mock\Person>', $typedMap->__serialize());
+assertType(
+    'array<array<int, Ramsey\Collection\Test\Mock\Person>|Ramsey\Collection\Test\Mock\Person|string>',
+    $typedMap->__serialize(),
+);
 assertType('Traversable<int, Ramsey\Collection\Test\Mock\Person>', $typedMap->getIterator());
 
 foreach ($typedMap as $key => $value) {

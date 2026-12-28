@@ -16,6 +16,7 @@ namespace Ramsey\Collection;
 
 use Ramsey\Collection\Exception\InvalidArgumentException;
 use Ramsey\Collection\Exception\NoSuchElementException;
+use Ramsey\Collection\Tool\ElementTypeTrait;
 use Ramsey\Collection\Tool\TypeTrait;
 use Ramsey\Collection\Tool\ValueToStringTrait;
 
@@ -31,6 +32,8 @@ use function array_key_first;
  */
 class Queue extends AbstractArray implements QueueInterface
 {
+    /** @use ElementTypeTrait<T> */
+    use ElementTypeTrait;
     use TypeTrait;
     use ValueToStringTrait;
 
@@ -41,8 +44,9 @@ class Queue extends AbstractArray implements QueueInterface
      * @param string $queueType The type or class name associated with this queue.
      * @param array<array-key, T> $data The initial items to store in the queue.
      */
-    public function __construct(private readonly string $queueType, array $data = [])
+    public function __construct(string $queueType, array $data = [])
     {
+        $this->elementType = $queueType;
         parent::__construct($data);
     }
 
@@ -139,10 +143,5 @@ class Queue extends AbstractArray implements QueueInterface
         return $this->poll() ?? throw new NoSuchElementException(
             'Can\'t return element from Queue. Queue is empty.',
         );
-    }
-
-    public function getType(): string
-    {
-        return $this->queueType;
     }
 }
