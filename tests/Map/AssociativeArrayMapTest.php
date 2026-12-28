@@ -149,6 +149,15 @@ class AssociativeArrayMapTest extends TestCase
         $this->assertFalse($associativeArrayMapObject->containsKey('foo'));
     }
 
+    public function testRemoveIfNull(): void
+    {
+        $map = new AssociativeArrayMap(['key' => null]);
+
+        $this->assertTrue($map->removeIf('key', null));
+        $this->assertFalse($map->containsKey('key'));
+        $this->assertFalse($map->removeIf('key', null));
+    }
+
     public function testReplace(): void
     {
         $data = ['foo' => 123];
@@ -177,6 +186,16 @@ class AssociativeArrayMapTest extends TestCase
         $this->assertSame($data['foo'], $associativeArrayMapObject->get('foo'));
         $this->assertTrue($associativeArrayMapObject->replaceIf('foo', 123, 987));
         $this->assertSame(987, $associativeArrayMapObject->get('foo'));
+    }
+
+    public function testReplaceIfNull(): void
+    {
+        $map = new AssociativeArrayMap(['key' => null]);
+
+        $this->assertTrue($map->replaceIf('key', null, 'new'));
+        $this->assertSame('new', $map->get('key'));
+        $this->assertFalse($map->replaceIf('missing', null, 'new'));
+        $this->assertFalse($map->containsKey('missing'));
     }
 
     public function testGetIterator(): void
