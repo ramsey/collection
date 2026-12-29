@@ -141,6 +141,94 @@ class ValueExtractorTraitTest extends TestCase
         $this->assertSame('works!', $test($element, 'testProperty'), 'Could not extract value by method');
     }
 
+    public function testShouldRaiseCollectionExceptionWhenPropertyIsNotPublicAndHasNoAccessor(): void
+    {
+        $test = new class {
+            use ValueExtractorTrait;
+
+            public function __invoke(mixed $element, string $propertyOrMethod): mixed
+            {
+                return $this->extractValue($element, $propertyOrMethod);
+            }
+
+            public function getType(): string
+            {
+                return 'fudge';
+            }
+        };
+
+        $element = new class {
+            protected string $testProperty = 'works!';
+        };
+
+        $this->expectException(InvalidPropertyOrMethod::class);
+        $this->expectExceptionMessage('Method or property "testProperty" not defined in');
+
+        $test($element, 'testProperty');
+    }
+
+    public function testShouldExtractNonPublicPropertyWhenElementHasMagicGetter(): void
+    {
+        $test = new class {
+            use ValueExtractorTrait;
+
+            public function __invoke(mixed $element, string $propertyOrMethod): mixed
+            {
+                return $this->extractValue($element, $propertyOrMethod);
+            }
+
+            public function getType(): string
+            {
+                return 'fudge';
+            }
+        };
+
+        $element = new class {
+            private int $id = 1;
+
+            public function __get(string $name): mixed
+            {
+                return $this->$name;
+            }
+        };
+
+        $this->assertSame(1, $test($element, 'id'), 'Could not extract non-public property through __get()');
+    }
+
+    public function testShouldExtractNullNonPublicPropertyWhenElementHasMagicGetterAndIsset(): void
+    {
+        $test = new class {
+            use ValueExtractorTrait;
+
+            public function __invoke(mixed $element, string $propertyOrMethod): mixed
+            {
+                return $this->extractValue($element, $propertyOrMethod);
+            }
+
+            public function getType(): string
+            {
+                return 'fudge';
+            }
+        };
+
+        $element = new class {
+            /** @phpstan-ignore-next-line */
+            private ?int $id = null;
+
+            public function __get(string $name): mixed
+            {
+                return $this->$name;
+            }
+
+            public function __isset(string $name): bool
+            {
+                return isset($this->$name);
+            }
+        };
+
+        $this->assertNull($test($element, 'id'), 'Could not extract null non-public property through __get()');
+    }
+
     public function testShouldExtractValueByPropertyWhenPrivateMethodExistsWithSameName(): void
     {
         $test = new class {
