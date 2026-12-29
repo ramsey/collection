@@ -84,9 +84,13 @@ class Queue extends AbstractArray implements QueueInterface
      */
     public function element(): mixed
     {
-        return $this->peek() ?? throw new NoSuchElementException(
-            'Can\'t return element from Queue. Queue is empty.',
-        );
+        $index = array_key_first($this->data);
+
+        if ($index === null) {
+            throw new NoSuchElementException('Can\'t return element from Queue. Queue is empty.');
+        }
+
+        return $this[$index];
     }
 
     public function offer(mixed $element): bool
@@ -136,9 +140,16 @@ class Queue extends AbstractArray implements QueueInterface
      */
     public function remove(): mixed
     {
-        return $this->poll() ?? throw new NoSuchElementException(
-            'Can\'t return element from Queue. Queue is empty.',
-        );
+        $index = array_key_first($this->data);
+
+        if ($index === null) {
+            throw new NoSuchElementException('Can\'t return element from Queue. Queue is empty.');
+        }
+
+        $head = $this[$index];
+        unset($this[$index]);
+
+        return $head;
     }
 
     public function getType(): string

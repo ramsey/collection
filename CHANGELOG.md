@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- `Queue::element()` and `Queue::remove()`, and `DoubleEndedQueue::firstElement()`, `lastElement()`, `removeFirst()`, and `removeLast()`, no longer throw a `NoSuchElementException` for a non-empty queue whose head or tail is `null`; `remove()` and `removeFirst()` also no longer discard the element before throwing.
 - `NamedParameterMap::offsetSet()` throws an `InvalidArgumentException` for a `null` key, even when the map has a parameter named with an empty string, and no longer triggers a deprecation notice on PHP 8.5 and later.
 - `column()`, `sort()`, and `where()` accept array elements in which the requested key has a `null` value, and no longer throw an `InvalidPropertyOrMethod` exception for them ([#142](https://github.com/ramsey/collection/issues/142), [#143](https://github.com/ramsey/collection/pull/143)).
 - `diff()` and `intersect()` return the correct elements for collections with strings or values of different types that are loosely equal but not identical, such as `"1"` and `"1.0"`, or `1` and `"1"` ([#144](https://github.com/ramsey/collection/pull/144)).
