@@ -38,7 +38,9 @@ use function count;
 use function gettype;
 use function in_array;
 use function is_array;
+use function is_float;
 use function is_int;
+use function is_nan;
 use function is_object;
 use function is_string;
 use function spl_object_id;
@@ -72,6 +74,18 @@ abstract class AbstractCollection extends AbstractArray implements CollectionInt
 
     public function contains(mixed $element, bool $strict = true): bool
     {
+        if ($strict && is_float($element) && is_nan($element)) {
+            // NAN is not identical to itself, so in_array() never finds it;
+            // a collection holding NAN does contain NAN
+            foreach ($this->data as $item) {
+                if (is_float($item) && is_nan($item)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         return in_array($element, $this->data, $strict);
     }
 
@@ -96,7 +110,19 @@ abstract class AbstractCollection extends AbstractArray implements CollectionInt
 
     public function remove(mixed $element): bool
     {
-        if (($position = array_search($element, $this->data, true)) !== false) {
+        $position = array_search($element, $this->data, true);
+
+        if ($position === false && is_float($element) && is_nan($element)) {
+            // As in contains(), array_search() cannot find NAN
+            foreach ($this->data as $key => $item) {
+                if (is_float($item) && is_nan($item)) {
+                    $position = $key;
+                    break;
+                }
+            }
+        }
+
+        if ($position !== false) {
             unset($this[$position]);
 
             return true;
@@ -174,7 +200,15 @@ abstract class AbstractCollection extends AbstractArray implements CollectionInt
                 $aValue = $this->extractValue($a, $propertyOrMethod);
                 $bValue = $this->extractValue($b, $propertyOrMethod);
 
-                return ($aValue <=> $bValue) * ($order === Sort::Descending ? -1 : 1);
+                if (is_float($aValue) && is_float($bValue) && (is_nan($aValue) || is_nan($bValue))) {
+                    // NAN compares greater than every other float, so the
+                    // order is consistent whichever way round it is compared
+                    $comparison = is_nan($aValue) && is_nan($bValue) ? 0 : (is_nan($aValue) ? 1 : -1);
+                } else {
+                    $comparison = $aValue <=> $bValue;
+                }
+
+                return $comparison * ($order === Sort::Descending ? -1 : 1);
             },
         );
 
@@ -205,7 +239,12 @@ abstract class AbstractCollection extends AbstractArray implements CollectionInt
     public function where(?string $propertyOrMethod, mixed $value): CollectionInterface
     {
         return $this->filter(
-            fn (mixed $item): bool => $this->extractValue($item, $propertyOrMethod) === $value,
+            function (mixed $item) use ($propertyOrMethod, $value): bool {
+                $extracted = $this->extractValue($item, $propertyOrMethod);
+
+                return $extracted === $value
+                    || (is_float($extracted) && is_float($value) && is_nan($extracted) && is_nan($value));
+            },
         );
     }
 
@@ -370,6 +409,13 @@ abstract class AbstractCollection extends AbstractArray implements CollectionInt
 
         if (gettype($a) !== gettype($b)) {
             return strcmp(gettype($a), gettype($b));
+        }
+
+        if (is_float($a) && is_float($b) && (is_nan($a) || is_nan($b))) {
+            // NAN is identical to NAN for diff/intersect purposes, and
+            // orders consistently against other floats; the reversed sign
+            // matches the comparison below
+            return is_nan($a) && is_nan($b) ? 0 : (is_nan($a) ? 1 : -1);
         }
 
         return $a === $b ? 0 : ($a < $b ? 1 : -1);

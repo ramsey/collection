@@ -44,6 +44,14 @@ class SetTest extends TestCase
         $this->assertSame([100], $this->set->toArray());
     }
 
+    public function testAddNanDuplicates(): void
+    {
+        $set = new Set('float', [NAN, NAN]);
+
+        $this->assertCount(1, $set);
+        $this->assertFalse($set->add(NAN));
+    }
+
     public function testOffsetSetDuplicates(): void
     {
         $this->set[] = 100;
