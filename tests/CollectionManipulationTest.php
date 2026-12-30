@@ -16,6 +16,7 @@ use Ramsey\Collection\Test\Mock\BarCollection;
 use Ramsey\Collection\Test\Mock\FooCollection;
 
 use function array_values;
+use function is_nan;
 use function trim;
 
 /**
@@ -589,6 +590,48 @@ class CollectionManipulationTest extends TestCase
 
         $this->assertSame([$similarArray], $collection1->diff($collection2)->toArray());
         $this->assertSame([$similarArray], $collection2->diff($collection1)->toArray());
+    }
+
+    public function testDiffWithNan(): void
+    {
+        $collection1 = new Collection('float', [NAN, 1.0]);
+        $collection2 = new Collection('float', [NAN]);
+
+        $this->assertSame([1.0], array_values($collection1->diff($collection2)->toArray()));
+    }
+
+    public function testIntersectWithNan(): void
+    {
+        $collection1 = new Collection('float', [NAN, 1.0]);
+        $collection2 = new Collection('float', [NAN, 2.0]);
+
+        $intersect = array_values($collection1->intersect($collection2)->toArray());
+
+        $this->assertCount(1, $intersect);
+        $this->assertTrue(is_nan($intersect[0]));
+    }
+
+    public function testContainsRemoveAndWhereWithNan(): void
+    {
+        $collection = new Collection('float', [NAN, 1.0]);
+
+        $this->assertTrue($collection->contains(NAN));
+        $this->assertCount(1, $collection->where(null, NAN));
+        $this->assertTrue($collection->remove(NAN));
+        $this->assertSame([1.0], array_values($collection->toArray()));
+    }
+
+    public function testSortWithNan(): void
+    {
+        $collection = new Collection('float', [2.0, NAN, 1.0]);
+
+        $ascending = $collection->sort()->toArray();
+        $this->assertSame([1.0, 2.0], [$ascending[0], $ascending[1]]);
+        $this->assertTrue(is_nan($ascending[2]));
+
+        $descending = $collection->sort(null, Sort::Descending)->toArray();
+        $this->assertTrue(is_nan($descending[0]));
+        $this->assertSame([2.0, 1.0], [$descending[1], $descending[2]]);
     }
 
     public function testIntersectShouldRaiseExceptionOnDiverseCollections(): void
