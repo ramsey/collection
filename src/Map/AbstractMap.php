@@ -95,7 +95,7 @@ abstract class AbstractMap extends AbstractArray implements MapInterface
      */
     public function get(int | string $key, mixed $defaultValue = null): mixed
     {
-        return $this[$key] ?? $defaultValue;
+        return $this->containsKey($key) ? $this[$key] : $defaultValue;
     }
 
     /**
